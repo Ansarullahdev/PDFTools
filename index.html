@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Toolkit - Split, Convert & More</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+    <div class="noise-overlay"></div>
+    
+    <header class="header">
+        <div class="logo">
+            <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M8 4h20l8 8v20a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" stroke="currentColor" stroke-width="2"/>
+                <path d="M28 4v8h8M12 16h16M12 22h16M12 28h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <span>PDF Toolkit</span>
+        </div>
+        <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark/light mode" title="Toggle theme">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+        </button>
+        <nav class="main-nav">
+            <button class="nav-btn active" data-tool="splitter">Split PDF</button>
+            <button class="nav-btn" data-tool="pdf-to-png">PDF → PNG</button>
+            <button class="nav-btn" data-tool="png-to-pdf">PNG → PDF</button>
+            <button class="nav-btn" data-tool="merge">Merge PDF</button>
+            <button class="nav-btn" data-tool="compress">Compress</button>
+            <button class="nav-btn" data-tool="extract-pages">Extract Pages</button>
+            <button class="nav-btn" data-tool="rotate">Rotate PDF</button>
+        </nav>
+        <button class="mobile-menu-btn" aria-label="Menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </header>
+
+    <main class="main-content">
+        <!-- PDF Splitter -->
+        <section class="tool-section active" id="splitter">
+            <div class="tool-card">
+                <h2>Split PDF</h2>
+                <p class="tool-desc">Split your PDF into separate files by page or custom ranges.</p>
+                <div class="upload-zone" data-tool="splitter">
+                    <input type="file" id="split-input" accept="application/pdf" hidden>
+                    <div class="upload-content">
+                        <svg viewBox="0 0 48 48" class="upload-icon">
+                            <path d="M24 32V16m0 0l-8 8m8-8l8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <rect x="8" y="8" width="32" height="32" rx="4" stroke="currentColor" stroke-width="2" fill="none"/>
+                        </svg>
+                        <p>Drop PDF here or <strong>browse</strong></p>
+                    </div>
+                </div>
+                <div class="options-panel hidden" id="split-options">
+                    <div class="split-mode">
+                        <label><input type="radio" name="split-mode" value="all" checked> Split all pages</label>
+                        <label><input type="radio" name="split-mode" value="range"> Custom range (e.g., 1,3-5,8)</label>
+                    </div>
+                    <input type="text" id="split-range" placeholder="e.g., 1,3-5,8" class="range-input hidden">
+                    <button class="process-btn" id="split-btn">Split PDF</button>
+                </div>
+                <div class="output-area hidden" id="split-output">
+                    <p class="output-info"></p>
+                    <div class="download-buttons" id="split-downloads"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PDF to PNG -->
+        <section class="tool-section" id="pdf-to-png">
+            <div class="tool-card">
+                <h2>PDF to PNG</h2>
+                <p class="tool-desc">Convert each PDF page to high-quality PNG images.</p>
+                <div class="upload-zone" data-tool="pdf-to-png">
+                    <input type="file" id="pdf2png-input" accept="application/pdf" hidden>
+                    <div class="upload-content">
+                        <svg viewBox="0 0 48 48" class="upload-icon">
+                            <path d="M24 32V16m0 0l-8 8m8-8l8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <rect x="8" y="8" width="32" height="32" rx="4" stroke="currentColor" stroke-width="2" fill="none"/>
+                        </svg>
+                        <p>Drop PDF here or <strong>browse</strong></p>
+                    </div>
+                </div>
+                <div class="options-panel hidden" id="pdf2png-options">
+                    <label class="quality-label">Format: <select id="pdf2png-format">
+                        <option value="jpeg">JPEG (smaller, ~10MB max)</option>
+                        <option value="png">PNG (larger)</option>
+                    </select></label>
+                    <label class="quality-label" id="pdf2png-quality-wrap">Quality: <input type="range" id="pdf2png-quality" min="0.6" max="1" step="0.05" value="0.82"> <span id="quality-value">82%</span></label>
+                    <label class="quality-label">Scale: <input type="range" id="pdf2png-scale" min="1" max="2" step="0.25" value="1.5"> <span id="scale-value">1.5x</span></label>
+                    <button class="process-btn" id="pdf2png-btn">Convert to Images</button>
+                </div>
+                <div class="output-area hidden" id="pdf2png-output">
+                    <p class="output-info"></p>
+                    <div class="download-buttons" id="pdf2png-downloads"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PNG to PDF -->
+        <section class="tool-section" id="png-to-pdf">
+            <div class="tool-card">
+                <h2>PNG to PDF</h2>
+                <p class="tool-desc">Combine PNG/JPG images into a single PDF document.</p>
+                <div class="upload-zone" data-tool="png-to-pdf">
+                    <input type="file" id="png2pdf-input" accept="image/png,image/jpeg,image/jpg" multiple hidden>
+                    <div class="upload-content">
+                        <svg viewBox="0 0 48 48" class="upload-icon">
+                            <path d="M24 32V16m0 0l-8 8m8-8l8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <rect x="8" y="8" width="32" height="32" rx="4" stroke="currentColor" stroke-width="2" fill="none"/>
+                        </svg>
+                        <p>Drop images here or <strong>browse</strong></p>
+                    </div>
+                </div>
+                <div class="options-panel hidden" id="png2pdf-options">
+                    <label class="quality-label">Max dimension: <input type="number" id="png2pdf-maxdim" value="1200" min="400" max="2400" step="100"> px (smaller = lighter PDF)</label>
+                    <div class="image-preview-list" id="png2pdf-preview"></div>
+                    <button class="process-btn" id="png2pdf-btn">Create PDF</button>
+                </div>
+                <div class="output-area hidden" id="png2pdf-output">
+                    <p class="output-info"></p>
+                    <button class="download-btn primary" id="png2pdf-download">Download PDF</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Merge PDF -->
+        <section class="tool-section" id="merge">
+            <div class="tool-card">
+                <h2>Merge PDF</h2>
+                <p class="tool-desc">Combine multiple PDF files into one document.</p>
+                <div class="upload-zone" data-tool="merge">
+                    <input type="file" id="merge-input" accept="application/pdf" multiple hidden>
+                    <div class="upload-content">
+                        <svg viewBox="0 0 48 48" class="upload-icon">
+                            <path d="M24 32V16m0 0l-8 8m8-8l8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <rect x="8" y="8" width="32" height="32" rx="4" stroke="currentColor" stroke-width="2" fill="none"/>
+                        </svg>
+                        <p>Drop PDFs here or <strong>browse</strong></p>
+                    </div>
+                </div>
+                <div class="options-panel hidden" id="merge-options">
+                    <div class="file-list" id="merge-file-list"></div>
+                    <button class="process-btn" id="merge-btn">Merge PDFs</button>
+                </div>
+                <div class="output-area hidden" id="merge-output">
+                    <p class="output-info"></p>
+                    <button class="download-btn primary" id="merge-download">Download Merged PDF</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Compress PDF -->
+        <section class="tool-section" id="compress">
+            <div class="tool-card">
+                <h2>Compress PDF</h2>
+                <p class="tool-desc">Reduce PDF file size by removing redundant data.</p>
+                <div class="upload-zone" data-tool="compress">
+                    <input type="file" id="compress-input" accept="application/pdf" hidden>
+                    <div class="upload-content">
+                        <svg viewBox="0 0 48 48" class="upload-icon">
+                            <path d="M24 32V16m0 0l-8 8m8-8l8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <rect x="8" y="8" width="32" height="32" rx="4" stroke="currentColor" stroke-width="2" fill="none"/>
+                        </svg>
+                        <p>Drop PDF here or <strong>browse</strong></p>
+                    </div>
+                </div>
+                <div class="options-panel hidden" id="compress-options">
+                    <button class="process-btn" id="compress-btn">Compress PDF</button>
+                </div>
+                <div class="output-area hidden" id="compress-output">
+                    <p class="output-info"></p>
+                    <button class="download-btn primary" id="compress-download">Download Compressed PDF</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Extract Pages -->
+        <section class="tool-section" id="extract-pages">
+            <div class="tool-card">
+                <h2>Extract Pages</h2>
+                <p class="tool-desc">Extract specific pages into a new PDF file.</p>
+                <div class="upload-zone" data-tool="extract-pages">
+                    <input type="file" id="extract-input" accept="application/pdf" hidden>
+                    <div class="upload-content">
+                        <svg viewBox="0 0 48 48" class="upload-icon">
+                            <path d="M24 32V16m0 0l-8 8m8-8l8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <rect x="8" y="8" width="32" height="32" rx="4" stroke="currentColor" stroke-width="2" fill="none"/>
+                        </svg>
+                        <p>Drop PDF here or <strong>browse</strong></p>
+                    </div>
+                </div>
+                <div class="options-panel hidden" id="extract-options">
+                    <input type="text" id="extract-range" placeholder="e.g., 1,3-5,8" class="range-input">
+                    <button class="process-btn" id="extract-btn">Extract Pages</button>
+                </div>
+                <div class="output-area hidden" id="extract-output">
+                    <p class="output-info"></p>
+                    <button class="download-btn primary" id="extract-download">Download Extracted PDF</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Rotate PDF -->
+        <section class="tool-section" id="rotate">
+            <div class="tool-card">
+                <h2>Rotate PDF</h2>
+                <p class="tool-desc">Rotate pages 90° clockwise or counter-clockwise.</p>
+                <div class="upload-zone" data-tool="rotate">
+                    <input type="file" id="rotate-input" accept="application/pdf" hidden>
+                    <div class="upload-content">
+                        <svg viewBox="0 0 48 48" class="upload-icon">
+                            <path d="M24 32V16m0 0l-8 8m8-8l8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <rect x="8" y="8" width="32" height="32" rx="4" stroke="currentColor" stroke-width="2" fill="none"/>
+                        </svg>
+                        <p>Drop PDF here or <strong>browse</strong></p>
+                    </div>
+                </div>
+                <div class="options-panel hidden" id="rotate-options">
+                    <div class="rotate-options">
+                        <label><input type="radio" name="rotate-mode" value="all"> All pages</label>
+                        <label><input type="radio" name="rotate-mode" value="range" checked> Specific pages</label>
+                    </div>
+                    <input type="text" id="rotate-range" placeholder="e.g., 1,3-5" class="range-input">
+                    <div class="rotate-direction">
+                        <label><input type="radio" name="rotate-dir" value="90" checked> 90° CW</label>
+                        <label><input type="radio" name="rotate-dir" value="-90"> 90° CCW</label>
+                        <label><input type="radio" name="rotate-dir" value="180"> 180°</label>
+                    </div>
+                    <button class="process-btn" id="rotate-btn">Rotate PDF</button>
+                </div>
+                <div class="output-area hidden" id="rotate-output">
+                    <p class="output-info"></p>
+                    <button class="download-btn primary" id="rotate-download">Download Rotated PDF</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>All processing happens in your browser — your files never leave your device.</p>
+    </footer>
+
+    <script>pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
+    <script src="script.js"></script>
+</body>
+</html>
